@@ -1,0 +1,2 @@
+sonar.sources=End
+sonar.exclusions=End/node_modules/**,End/*.db

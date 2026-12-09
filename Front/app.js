@@ -3,31 +3,47 @@ const API_URL = 'http://localhost:3000/api';
 let paginaAtual = 1;
 const limitePorPagina = 4;
 
-// Carrega destaques e opções do select de inscrição
+function criarElemento(tag, classe, texto) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
+
 async function carregarDestaquesESelect() {
   const resp = await fetch(`${API_URL}/atividades?limite=50`);
   const json = await resp.json();
   const atividades = json.dados || [];
 
-  // Destaques
   const containerDestaques = document.getElementById('lista-destaques');
-  const destaques = atividades.filter(a => a.destaque === 1);
-  containerDestaques.innerHTML = destaques.map(item => `
-    <div class="card">
-      <span class="card-tag">${escapeHtml(item.tipo)}</span>
-      <h4>${escapeHtml(item.titulo)}</h4>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 8px 0;">${escapeHtml(item.descricao)}</p>
-      <small>🎙️ ${escapeHtml(item.palestrante)} • 🕒 ${escapeHtml(item.data_hora)}</small>
-    </div>
-  `).join('');
+  containerDestaques.replaceChildren();
 
-  // Select do formulário de inscrição
+  const destaques = atividades.filter(a => a.destaque === 1);
+  for (const item of destaques) {
+    const card = criarElemento('div', 'card');
+    card.appendChild(criarElemento('span', 'card-tag', item.tipo));
+    card.appendChild(criarElemento('h4', '', item.titulo));
+
+    const desc = criarElemento('p', '', item.descricao);
+    desc.style.cssText = 'color: var(--text-muted); font-size: 0.9rem; margin: 8px 0;';
+    card.appendChild(desc);
+
+    card.appendChild(criarElemento('small', '', `🎙️ ${item.palestrante} • 🕒 ${item.data_hora}`));
+    containerDestaques.appendChild(card);
+  }
+
   const selectInsc = document.getElementById('insc-atividade');
-  selectInsc.innerHTML = '<option value="">Selecione a palestra ou oficina...</option>' +
-    atividades.map(a => `<option value="${a.id}">${escapeHtml(a.titulo)} (${escapeHtml(a.data_hora)})</option>`).join('');
+  selectInsc.replaceChildren();
+  selectInsc.appendChild(criarElemento('option', '', 'Selecione a palestra ou oficina...'));
+  selectInsc.firstChild.value = '';
+
+  for (const a of atividades) {
+    const opt = criarElemento('option', '', `${a.titulo} (${a.data_hora})`);
+    opt.value = a.id;
+    selectInsc.appendChild(opt);
+  }
 }
 
-// Carrega programação paginada, filtrada e ordenada (DSB2)
 async function carregarProgramacao() {
   const busca = document.getElementById('filtro-busca').value;
   const tipo = document.getElementById('filtro-tipo').value;
@@ -46,26 +62,48 @@ async function carregarProgramacao() {
   const resp = await fetch(`${API_URL}/atividades?${params.toString()}`);
   const json = await resp.json();
   const lista = document.getElementById('lista-programacao');
+  lista.replaceChildren();
 
   if (!json.dados || json.dados.length === 0) {
-    lista.innerHTML = '<p style="color: var(--text-muted);">Nenhuma atividade encontrada com esses filtros.</p>';
+    const vazio = criarElemento('p', '', 'Nenhuma atividade encontrada com esses filtros.');
+    vazio.style.color = 'var(--text-muted)';
+    lista.appendChild(vazio);
   } else {
-    lista.innerHTML = json.dados.map(item => `
-      <div class="atividade-item">
-        <div>
-          <span class="card-tag">${escapeHtml(item.tipo)}</span>
-          <h4>${escapeHtml(item.titulo)}</h4>
-          <p style="color: var(--text-muted); font-size: 0.92rem;">${escapeHtml(item.descricao)}</p>
-          <div class="atividade-meta">
-            🎙️ <strong>${escapeHtml(item.palestrante)}</strong> | 🕒 ${escapeHtml(item.data_hora)} | 📍 ${escapeHtml(item.local)} | 🎟️ ${item.vagas} vagas
-          </div>
-        </div>
-        <div class="atividade-acoes">
-          <button class="btn-secondary" onclick='prepararEdicao(${JSON.stringify(item)})'>Editar</button>
-          <button class="btn-danger" onclick="excluirAtividade(${item.id})">Excluir</button>
-        </div>
-      </div>
-    `).join('');
+    for (const item of json.dados) {
+      const row = criarElemento('div', 'atividade-item');
+      const info = document.createElement('div');
+
+      info.appendChild(criarElemento('span', 'card-tag', item.tipo));
+      info.appendChild(criarElemento('h4', '', item.titulo));
+
+      const desc = criarElemento('p', '', item.descricao);
+      desc.style.cssText = 'color: var(--text-muted); font-size: 0.92rem;';
+      info.appendChild(desc);
+
+      const meta = criarElemento(
+        'div',
+        'atividade-meta',
+        `🎙️ ${item.palestrante} | 🕒 ${item.data_hora} | 📍 ${item.local} | 🎟️ ${item.vagas} vagas`
+      );
+      info.appendChild(meta);
+
+      const acoes = criarElemento('div', 'atividade-acoes');
+      const btnEditar = criarElemento('button', 'btn-secondary', 'Editar');
+      btnEditar.type = 'button';
+      btnEditar.addEventListener('click', () => prepararEdicao(item));
+
+      const btnExcluir = criarElemento('button', 'btn-danger', 'Excluir');
+      btnExcluir.type = 'button';
+      btnExcluir.addEventListener('click', () => {
+        excluirAtividade(item.id).catch(console.error);
+      });
+
+      acoes.appendChild(btnEditar);
+      acoes.appendChild(btnExcluir);
+      row.appendChild(info);
+      row.appendChild(acoes);
+      lista.appendChild(row);
+    }
   }
 
   const { paginaAtual: pag, totalPaginas, totalRegistros } = json.paginacao;
@@ -74,35 +112,23 @@ async function carregarProgramacao() {
   document.getElementById('btn-proxima').disabled = pag >= totalPaginas;
 }
 
-// Previne XSS ao renderizar strings vindas da API
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
-
-// Eventos de Filtro e Paginação
 document.getElementById('btn-filtrar').addEventListener('click', () => {
   paginaAtual = 1;
-  carregarProgramacao();
+  carregarProgramacao().catch(console.error);
 });
 
 document.getElementById('btn-anterior').addEventListener('click', () => {
   if (paginaAtual > 1) {
     paginaAtual--;
-    carregarProgramacao();
+    carregarProgramacao().catch(console.error);
   }
 });
 
 document.getElementById('btn-proxima').addEventListener('click', () => {
   paginaAtual++;
-  carregarProgramacao();
+  carregarProgramacao().catch(console.error);
 });
 
-// Inscrição no evento
 document.getElementById('form-inscricao').addEventListener('submit', async (e) => {
   e.preventDefault();
   const payload = {
@@ -129,7 +155,6 @@ document.getElementById('form-inscricao').addEventListener('submit', async (e) =
   }
 });
 
-// CRUD: Inclusão e Alteração (BD2)
 document.getElementById('form-atividade').addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = document.getElementById('ativ-id').value;
@@ -160,8 +185,8 @@ document.getElementById('form-atividade').addEventListener('submit', async (e) =
     msg.style.color = 'var(--success)';
     msg.textContent = data.mensagem;
     resetarFormularioCrud();
-    carregarProgramacao();
-    carregarDestaquesESelect();
+    await carregarProgramacao();
+    await carregarDestaquesESelect();
   } else {
     msg.style.color = 'var(--danger)';
     msg.textContent = data.erro;
@@ -195,17 +220,15 @@ function resetarFormularioCrud() {
 
 document.getElementById('btn-cancelar-edicao').addEventListener('click', resetarFormularioCrud);
 
-// CRUD: Exclusão (BD2)
 async function excluirAtividade(id) {
   if (!confirm('Deseja realmente excluir esta atividade?')) return;
 
   const resp = await fetch(`${API_URL}/atividades/${id}`, { method: 'DELETE' });
   if (resp.ok) {
-    carregarProgramacao();
-    carregarDestaquesESelect();
+    await carregarProgramacao();
+    await carregarDestaquesESelect();
   }
 }
 
-// Inicialização
-carregarDestaquesESelect();
-carregarProgramacao();
+carregarDestaquesESelect().catch(console.error);
+carregarProgramacao().catch(console.error);
