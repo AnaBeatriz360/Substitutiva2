@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana Acadêmica de Tecnologia 2026</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1>🎓 Semana Acadêmica 2026</h1>
+      <nav>
+        <a href="#destaques">Destaques</a>
+        <a href="#programacao">Programação</a>
+        <a href="#mapa">Mapa do Evento</a>
+        <a href="#inscricao">Inscrição</a>
+        <a href="#gerenciar" class="btn-nav">Gerenciar (CRUD)</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <span class="badge">16 a 19 de Dezembro • Campus UniFOA</span>
+      <h2>Inovação, Engenharia e Computação na Prática</h2>
+      <p>Participe de palestras, oficinas técnicas e mesas-redondas com especialistas da área.</p>
+      <a href="#inscricao" class="btn-primary">Garantir minha vaga</a>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- DESTAQUES -->
+    <section id="destaques" class="section">
+      <h3>⭐ Destaques do Evento</h3>
+      <div id="lista-destaques" class="grid-cards"></div>
+    </section>
+
+    <!-- PROGRAMAÇÃO (DSB2: Filtros, Ordenação e Paginação) -->
+    <section id="programacao" class="section">
+      <h3>📅 Programação Oficial (Palestras & Oficinas)</h3>
+      
+      <div class="filtros-bar">
+        <input type="text" id="filtro-busca" placeholder="Buscar por título ou palestrante...">
+        
+        <select id="filtro-tipo">
+          <option value="Todos">Todos os tipos</option>
+          <option value="Palestra">Palestra</option>
+          <option value="Oficina">Oficina</option>
+          <option value="Mesa Redonda">Mesa Redonda</option>
+        </select>
+
+        <select id="ordenar-por">
+          <option value="data_hora">Ordenar por: Data/Horário</option>
+          <option value="titulo">Ordenar por: Título</option>
+          <option value="palestrante">Ordenar por: Palestrante</option>
+          <option value="vagas">Ordenar por: Vagas</option>
+        </select>
+
+        <select id="ordem-direcao">
+          <option value="ASC">Crescente (A-Z / Mais cedo)</option>
+          <option value="DESC">Decrescente (Z-A / Mais tarde)</option>
+        </select>
+
+        <button id="btn-filtrar" class="btn-primary">Aplicar</button>
+      </div>
+
+      <div id="lista-programacao" class="lista-atividades"></div>
+
+      <div class="paginacao">
+        <button id="btn-anterior" class="btn-secondary">← Anterior</button>
+        <span id="info-pagina">Página 1 de 1</span>
+        <button id="btn-proxima" class="btn-secondary">Próxima →</button>
+      </div>
+    </section>
+
+    <!-- MAPA DO EVENTO -->
+    <section id="mapa" class="section">
+      <h3>📍 Mapa e Locais do Evento</h3>
+      <div class="mapa-grid">
+        <div class="mapa-info">
+          <div class="local-item">
+            <strong>🏛️ Auditório Principal (Bloco A)</strong>
+            <p>Palestras magnas, abertura e mesas-redondas.</p>
+          </div>
+          <div class="local-item">
+            <strong>💻 Laboratórios de Informática 01 e 02 (Bloco C)</strong>
+            <p>Oficinas práticas de programação, segurança e banco de dados.</p>
+          </div>
+          <div class="local-item">
+            <strong>🏫 Salas 201 a 205 (Bloco B)</strong>
+            <p>Minicursos de gestão ágil e workshops.</p>
+          </div>
+        </div>
+        <div class="mapa-frame">
+          <iframe 
+            title="Mapa do Campus"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-44.1350%2C-22.5250%2C-44.1150%2C-22.5100&layer=mapnik" 
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO DE INSCRIÇÃO -->
+    <section id="inscricao" class="section card-box">
+      <h3>📝 Formulário de Inscrição</h3>
+      <form id="form-inscricao" class="form-grid">
+        <input type="text" id="insc-nome" placeholder="Seu nome completo" required>
+        <input type="email" id="insc-email" placeholder="Seu e-mail acadêmico ou pessoal" required>
+        <select id="insc-atividade" required>
+          <option value="">Selecione a palestra ou oficina...</option>
+        </select>
+        <button type="submit" class="btn-primary">Confirmar Inscrição</button>
+      </form>
+      <p id="msg-inscricao" class="feedback"></p>
+    </section>
+
+    <!-- GERENCIAR ATIVIDADES (BD2: Inclusão, Alteração e Exclusão) -->
+    <section id="gerenciar" class="section card-box">
+      <h3 id="titulo-form-crud">⚙️ Gerenciar Programação (Cadastrar / Editar Atividade)</h3>
+      <form id="form-atividade" class="form-grid">
+        <input type="hidden" id="ativ-id">
+        <input type="text" id="ativ-titulo" placeholder="Título da atividade" required>
+        <input type="text" id="ativ-palestrante" placeholder="Nome do palestrante" required>
+        <select id="ativ-tipo" required>
+          <option value="Palestra">Palestra</option>
+          <option value="Oficina">Oficina</option>
+          <option value="Mesa Redonda">Mesa Redonda</option>
+        </select>
+        <input type="text" id="ativ-data" placeholder="Data e Hora (ex: 2026-12-16 19:00)" required>
+        <input type="text" id="ativ-local" placeholder="Local (ex: Auditório Principal)" required>
+        <input type="number" id="ativ-vagas" placeholder="Vagas" value="40" min="1" required>
+        <textarea id="ativ-descricao" placeholder="Descrição breve da atividade" required></textarea>
+        <label class="checkbox-label">
+          <input type="checkbox" id="ativ-destaque"> Exibir nos Destaques do Evento
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="btn-salvar-ativ">Salvar Atividade</button>
+          <button type="button" class="btn-secondary hidden" id="btn-cancelar-edicao">Cancelar Edição</button>
+        </div>
+      </form>
+      <p id="msg-crud" class="feedback"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Semana Acadêmica 2026 • Desenvolvido por Ana Beatriz</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
