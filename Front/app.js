@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api';
+const API_URL = 'https://substitutiva2.onrender.com';
 
 let paginaAtual = 1;
 const limitePorPagina = 4;
